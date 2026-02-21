@@ -105,7 +105,7 @@ export async function notifyVendor(orderId: string): Promise<void> {
         });
 
         await transporter.sendMail({
-            from: `"ThreadAI Orders" <${smtpUser}>`,
+            from: `"ReniXance Orders" <${smtpUser}>`,
             to: vendorEmail,
             subject: `New ReniXance Order #${orderId}`,
             html: htmlBody,
@@ -237,7 +237,7 @@ function buildEmailHtml(d: EmailData): string {
 
   <!-- Header -->
   <tr><td style="background:#0c0c0c;padding:24px 28px;border-radius:12px 12px 0 0;">
-    <div style="font-size:11px;letter-spacing:0.2em;color:#888;margin-bottom:4px;">RENIXANCE × THREADAI</div>
+    <div style="font-size:11px;letter-spacing:0.2em;color:#888;margin-bottom:4px;">RENIXANCE</div>
     <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:0.05em;">NEW ORDER</div>
   </td></tr>
 

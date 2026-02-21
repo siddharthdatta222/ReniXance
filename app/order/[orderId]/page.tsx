@@ -143,10 +143,13 @@ export default async function OrderConfirmationPage({ params }: PageProps) {
 
     return (
         <div
-            className="min-h-screen flex items-center justify-center"
+            className="flex items-center justify-center"
             style={{
+                position: "fixed",
+                inset: 0,
                 background: "var(--bg-base)",
-                overflow: "auto",
+                overflowY: "auto",
+                zIndex: 50,
             }}
         >
             <div
@@ -252,7 +255,7 @@ export default async function OrderConfirmationPage({ params }: PageProps) {
                                 style={{
                                     background: "rgba(245,158,11,0.1)",
                                     border: "1px solid rgba(245,158,11,0.25)",
-                                    color: "var(--accent-2)",
+                                    color: "var(--accent)",
                                     borderRadius: "var(--radius-sm)",
                                     padding: "3px 10px",
                                     fontWeight: 600,

@@ -11,9 +11,9 @@ export default function Toolbar() {
     const status: AppStatus = hasAnyDesign() ? "order-ready" : "ready";
 
     const statusConfig = {
-        ready: { dot: "#555", label: "READY", pulse: false },
+        ready: { dot: "var(--text-secondary)", label: "READY", pulse: false },
         generating: { dot: "var(--accent)", label: "GENERATING...", pulse: true },
-        "order-ready": { dot: "#22c55e", label: "READY TO ORDER", pulse: false },
+        "order-ready": { dot: "var(--accent)", label: "READY TO ORDER", pulse: false },
     };
 
     const s = statusConfig[status];
@@ -24,38 +24,72 @@ export default function Toolbar() {
             style={{
                 height: 52,
                 background: "var(--bg-panel)",
-                borderBottom: "1px solid var(--border)",
+                borderBottom: "1px solid rgba(255,23,68,0.2)",
             }}
         >
-            {/* LEFT: Logo + Wordmark */}
+            {/* LEFT: Medallion Logo + Wordmark */}
             <div className="flex items-center gap-3">
+                {/* Ornamental medallion R */}
                 <div
-                    className="flex items-center justify-center"
+                    className="flex items-center justify-center transition-all duration-200"
                     style={{
                         width: 28, height: 28,
-                        borderRadius: "var(--radius-sm)",
-                        background: "var(--accent)",
+                        borderRadius: "50%",
+                        border: "1px solid var(--accent)",
+                        background: "transparent",
+                        cursor: "pointer",
+                    }}
+                    onMouseEnter={(e) => {
+                        e.currentTarget.style.boxShadow = "0 0 12px rgba(255,23,68,0.4)";
+                    }}
+                    onMouseLeave={(e) => {
+                        e.currentTarget.style.boxShadow = "none";
                     }}
                 >
-                    <span className="text-white text-xs font-bold">✦</span>
+                    <span
+                        style={{
+                            fontFamily: "var(--font-serif)",
+                            fontStyle: "italic",
+                            fontSize: 14,
+                            fontWeight: 400,
+                            color: "var(--accent)",
+                            lineHeight: 1,
+                        }}
+                    >
+                        R
+                    </span>
                 </div>
+
+                {/* RENIXANCE wordmark */}
                 <span
-                    className="font-semibold"
                     style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: 11,
-                        letterSpacing: "0.2em",
-                        color: "var(--text-primary)",
+                        fontFamily: "var(--font-serif)",
+                        fontSize: 16,
+                        fontWeight: 700,
+                        letterSpacing: "0.05em",
+                        color: "var(--accent)",
                     }}
                 >
-                    THREADAI
+                    RENIXANCE
                 </span>
-                <div className="w-px h-4 mx-1" style={{ background: "var(--border-bright)" }} />
+
+                {/* Divider */}
+                <div
+                    className="hidden sm:block"
+                    style={{
+                        width: 1,
+                        height: 20,
+                        background: "rgba(255,23,68,0.15)",
+                    }}
+                />
+
+                {/* Subtitle */}
                 <span
+                    className="hidden sm:inline"
                     style={{
                         fontFamily: "var(--font-mono)",
-                        fontSize: 10,
-                        letterSpacing: "0.15em",
+                        fontSize: 9,
+                        letterSpacing: "0.25em",
                         color: "var(--text-secondary)",
                     }}
                 >
@@ -67,7 +101,7 @@ export default function Toolbar() {
             <div
                 className="hidden sm:flex items-center gap-2 px-3 py-1.5"
                 style={{
-                    border: "1px solid var(--border-bright)",
+                    border: "1px solid rgba(255,23,68,0.3)",
                     background: "var(--bg-elevated)",
                     borderRadius: 999,
                     fontFamily: "var(--font-mono)",
@@ -90,53 +124,70 @@ export default function Toolbar() {
             {/* RIGHT: Actions */}
             <div className="flex items-center gap-2">
                 <button
-                    className="px-3 py-1.5 text-[10px] transition-colors duration-150"
+                    className="px-3 py-1.5 text-[10px] transition-all duration-150"
                     style={{
                         fontFamily: "var(--font-mono)",
                         color: "var(--text-secondary)",
                         letterSpacing: "0.1em",
+                        background: "none",
+                        border: "none",
+                        cursor: "pointer",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = "var(--accent)")}
                     onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-secondary)")}
                 >
                     RESET
                 </button>
                 <button
-                    className="px-2 py-1.5 text-[10px] flex items-center gap-1 transition-colors duration-150"
+                    className="px-2 py-1.5 text-[10px] flex items-center gap-1 transition-all duration-150"
                     style={{
                         fontFamily: "var(--font-mono)",
                         color: "var(--text-secondary)",
+                        background: "none",
+                        border: "none",
+                        cursor: "pointer",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = "var(--accent)")}
                     onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-secondary)")}
                 >
                     ↩ UNDO
                 </button>
-                <div className="w-px h-4 mx-1" style={{ background: "var(--border-bright)" }} />
+                <div
+                    style={{
+                        width: 1,
+                        height: 16,
+                        margin: "0 4px",
+                        background: "rgba(255,23,68,0.15)",
+                    }}
+                />
                 <button
                     disabled={!hasAnyDesign()}
                     onClick={() => hasAnyDesign() && setOrderModalOpen(true)}
-                    className="px-4 py-1.5 transition-all duration-150"
+                    className="px-4 py-1.5 transition-all duration-200"
                     style={{
                         fontFamily: "var(--font-mono)",
-                        fontSize: 13,
-                        fontWeight: 600,
-                        background: hasAnyDesign() ? "var(--accent)" : "var(--accent)",
-                        color: "white",
+                        fontSize: 11,
+                        fontWeight: 700,
+                        letterSpacing: "0.1em",
+                        background: "linear-gradient(135deg, #FF1744, #CC0033)",
+                        color: "#F0E6D3",
                         borderRadius: "var(--radius-sm)",
+                        border: "none",
                         opacity: hasAnyDesign() ? 1 : 0.3,
                         cursor: hasAnyDesign() ? "pointer" : "not-allowed",
                     }}
                     onMouseEnter={(e) => {
                         if (hasAnyDesign()) {
-                            e.currentTarget.style.boxShadow = "0 0 20px var(--accent-glow)";
+                            e.currentTarget.style.filter = "brightness(1.15)";
+                            e.currentTarget.style.boxShadow = "0 0 24px rgba(255,23,68,0.45)";
                         }
                     }}
                     onMouseLeave={(e) => {
+                        e.currentTarget.style.filter = "none";
                         e.currentTarget.style.boxShadow = "none";
                     }}
                 >
-                    ORDER NOW
+                    ✦ ORDER NOW
                 </button>
             </div>
         </header>

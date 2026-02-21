@@ -23,17 +23,25 @@ export default function LeftSidebar() {
                             <button
                                 key={c.name}
                                 onClick={() => setShirtColor(c)}
-                                className="flex items-center gap-3 transition-all duration-150"
+                                className="flex items-center gap-3 transition-all duration-150 group relative"
+                                style={{
+                                    background: "none",
+                                    border: "none",
+                                    cursor: "pointer",
+                                    padding: 0,
+                                }}
                             >
                                 <span
+                                    className="transition-all duration-200"
                                     style={{
                                         width: 28, height: 28,
                                         borderRadius: "50%",
                                         background: c.value,
-                                        outline: selected ? "2px solid white" : "none",
-                                        outlineOffset: 2,
+                                        outline: selected ? "2px solid var(--accent)" : "none",
+                                        outlineOffset: 3,
                                         border: c.name === "Black" ? "1px solid var(--border-bright)" : "none",
                                         flexShrink: 0,
+                                        boxShadow: selected ? "0 0 10px rgba(255,23,68,0.35)" : "none",
                                     }}
                                 />
                                 <span
@@ -62,6 +70,7 @@ export default function LeftSidebar() {
                         <button
                             key={s}
                             onClick={() => setSize(s)}
+                            className="transition-all duration-150"
                             style={{
                                 fontFamily: "var(--font-mono)",
                                 fontSize: 11,
@@ -69,9 +78,18 @@ export default function LeftSidebar() {
                                 borderRadius: "var(--radius-sm)",
                                 border: `1px solid ${size === s ? "var(--accent)" : "var(--border-bright)"}`,
                                 background: size === s ? "var(--accent)" : "transparent",
-                                color: size === s ? "white" : "var(--text-secondary)",
+                                color: size === s ? "#F0E6D3" : "var(--text-secondary)",
                                 cursor: "pointer",
-                                transition: "all 150ms",
+                            }}
+                            onMouseEnter={(e) => {
+                                if (size !== s) {
+                                    e.currentTarget.style.borderColor = "rgba(255,23,68,0.5)";
+                                }
+                            }}
+                            onMouseLeave={(e) => {
+                                if (size !== s) {
+                                    e.currentTarget.style.borderColor = "var(--border-bright)";
+                                }
                             }}
                         >
                             {s}
@@ -96,14 +114,14 @@ export default function LeftSidebar() {
                         <path
                             d="M24 12 Q24 8 28 6 Q32 4 40 3.6 Q48 4 52 6 Q56 8 56 12 L68 20 Q70 22 70 25 L64 32 Q63 33 61 32 L57 28 L58 80 Q58 84 54 85 L26 85 Q22 84 22 80 L23 28 L19 32 Q17 33 16 32 L10 25 Q10 22 12 20 Z"
                             fill="var(--bg-elevated)"
-                            stroke="var(--border-bright)"
+                            stroke="rgba(255,23,68,0.3)"
                             strokeWidth="1"
                         />
                         {/* Zone A — Front Center */}
                         <rect
                             x="29" y="23" width="23" height="27" rx="1"
-                            fill={activeZone === "front-center" ? "rgba(124,58,237,0.4)" : "transparent"}
-                            stroke={activeZone === "front-center" ? "var(--accent)" : "var(--border-bright)"}
+                            fill={activeZone === "front-center" ? "rgba(255,23,68,0.25)" : "transparent"}
+                            stroke={activeZone === "front-center" ? "rgba(255,23,68,0.6)" : "var(--border-bright)"}
                             strokeWidth="1"
                             strokeDasharray={activeZone === "front-center" ? "0" : "2 1"}
                             className="cursor-pointer"
@@ -112,8 +130,8 @@ export default function LeftSidebar() {
                         {/* Zone B — Left Chest */}
                         <rect
                             x="47" y="20" width="8" height="8" rx="1"
-                            fill={activeZone === "left-chest" ? "rgba(124,58,237,0.4)" : "transparent"}
-                            stroke={activeZone === "left-chest" ? "var(--accent)" : "var(--border-bright)"}
+                            fill={activeZone === "left-chest" ? "rgba(255,23,68,0.25)" : "transparent"}
+                            stroke={activeZone === "left-chest" ? "rgba(255,23,68,0.6)" : "var(--border-bright)"}
                             strokeWidth="1"
                             strokeDasharray={activeZone === "left-chest" ? "0" : "2 1"}
                             className="cursor-pointer"
@@ -141,14 +159,15 @@ export default function LeftSidebar() {
 
             {/* SECTION 4 — MOCKUP INFO */}
             <div
+                className="ornament-corners ornament-corners-bottom relative"
                 style={{
                     background: "var(--bg-elevated)",
-                    border: "1px solid var(--border)",
+                    border: "1px solid rgba(201,168,76,0.2)",
                     borderRadius: "var(--radius-md)",
                     padding: 12,
                     fontFamily: "var(--font-mono)",
                     fontSize: 9,
-                    color: "var(--text-muted)",
+                    color: "var(--text-secondary)",
                     lineHeight: 1.8,
                 }}
             >

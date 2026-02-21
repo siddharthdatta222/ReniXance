@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDesignStore } from "@/lib/store";
 import { FONT_FAMILIES, TEXT_COLORS, SHIRT_COLORS } from "@/lib/constants";
 import { TextPosition } from "@/types/designer";
@@ -8,6 +8,17 @@ import { TextPosition } from "@/types/designer";
 interface RightPanelProps {
     onImageGenerated: (imageUrl: string) => void;
 }
+
+/* ==========================================================
+   FLAVOR TEXT — cycles during generation
+   ========================================================== */
+const FLAVOR_TEXTS = [
+    "Consulting the muse…",
+    "Mixing digital pigments…",
+    "Stretching the canvas…",
+    "Invoking the algorithm…",
+    "Summoning the Renaissance…",
+];
 
 /* ==========================================================
    AI IMAGE PROMPT SECTION
@@ -18,6 +29,21 @@ function AiPromptSection({ onImageGenerated }: { onImageGenerated: (url: string)
     const [error, setError] = useState<string | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [hovering, setHovering] = useState(false);
+    const [flavorIdx, setFlavorIdx] = useState(0);
+    const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+    useEffect(() => {
+        if (loading) {
+            intervalRef.current = setInterval(() => {
+                setFlavorIdx((i) => (i + 1) % FLAVOR_TEXTS.length);
+            }, 2000);
+        } else if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+        }
+        return () => {
+            if (intervalRef.current) clearInterval(intervalRef.current);
+        };
+    }, [loading]);
 
     const handleGenerate = async () => {
         if (!prompt.trim() || loading) return;
@@ -50,9 +76,35 @@ function AiPromptSection({ onImageGenerated }: { onImageGenerated: (url: string)
         }
     };
 
+    const canGenerate = prompt.trim() && !loading;
+
     return (
         <div>
-            <div className="section-label">DESCRIBE YOUR DESIGN</div>
+            {/* Serif heading */}
+            <h2
+                style={{
+                    fontFamily: "var(--font-serif)",
+                    fontSize: 18,
+                    fontWeight: 700,
+                    color: "var(--text-primary)",
+                    marginBottom: 4,
+                }}
+            >
+                Describe Your Design
+            </h2>
+            <p
+                style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: 9,
+                    color: "var(--text-secondary)",
+                    letterSpacing: "0.05em",
+                    marginBottom: 12,
+                    paddingBottom: 12,
+                    borderBottom: "1px solid rgba(255,23,68,0.15)",
+                }}
+            >
+                Tell the AI what to paint
+            </p>
 
             <textarea
                 value={prompt}
@@ -63,25 +115,26 @@ function AiPromptSection({ onImageGenerated }: { onImageGenerated: (url: string)
                 className="w-full outline-none resize-none transition-all duration-200"
                 style={{
                     background: "var(--bg-elevated)",
-                    border: "1px solid var(--border)",
+                    border: "1px solid var(--border-bright)",
                     color: "var(--text-primary)",
                     fontSize: 13,
-                    lineHeight: 1.6,
+                    lineHeight: 1.7,
                     borderRadius: "var(--radius-md)",
                     padding: 12,
                     fontFamily: "inherit",
+                    caretColor: "var(--accent)",
                 }}
                 onFocus={(e) => {
-                    e.currentTarget.style.borderColor = "var(--accent)";
-                    e.currentTarget.style.boxShadow = "0 0 0 3px var(--accent-glow)";
+                    e.currentTarget.style.borderColor = "rgba(255,23,68,0.6)";
+                    e.currentTarget.style.boxShadow = "0 0 0 3px rgba(255,23,68,0.1)";
                 }}
                 onBlur={(e) => {
-                    e.currentTarget.style.borderColor = "var(--border)";
+                    e.currentTarget.style.borderColor = "var(--border-bright)";
                     e.currentTarget.style.boxShadow = "none";
                 }}
             />
             <p style={{ fontFamily: "var(--font-mono)", fontSize: 9, color: "var(--text-muted)", marginTop: 6 }}>
-                ✦ Try: style, mood, subject, color palette
+                <span style={{ color: "var(--accent)" }}>✦</span> Try: style, mood, subject, color palette
             </p>
 
             {error && (
@@ -105,26 +158,27 @@ function AiPromptSection({ onImageGenerated }: { onImageGenerated: (url: string)
             <div className="relative mt-3">
                 <button
                     onClick={handleGenerate}
-                    disabled={!prompt.trim() || loading}
+                    disabled={!canGenerate}
                     className="w-full flex items-center justify-center gap-2 transition-all duration-200"
                     style={{
                         height: 48,
                         borderRadius: "var(--radius-md)",
-                        background: (!prompt.trim() || loading)
-                            ? "var(--bg-elevated)"
-                            : "linear-gradient(135deg, #7c3aed, #4f46e5)",
-                        color: (!prompt.trim() || loading) ? "var(--text-muted)" : "white",
+                        background: canGenerate
+                            ? "linear-gradient(135deg, #FF1744, #CC0033)"
+                            : "var(--bg-elevated)",
+                        color: canGenerate ? "#F0E6D3" : "var(--text-muted)",
                         fontFamily: "var(--font-mono)",
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight: 700,
-                        letterSpacing: "0.05em",
-                        cursor: (!prompt.trim() || loading) ? "not-allowed" : "pointer",
+                        letterSpacing: "0.08em",
+                        cursor: canGenerate ? "pointer" : "not-allowed",
                         border: "none",
+                        opacity: loading ? 0.85 : 1,
                     }}
                     onMouseEnter={(e) => {
-                        if (prompt.trim() && !loading) {
-                            e.currentTarget.style.filter = "brightness(1.1)";
-                            e.currentTarget.style.boxShadow = "0 0 20px var(--accent-glow)";
+                        if (canGenerate) {
+                            e.currentTarget.style.filter = "brightness(1.12)";
+                            e.currentTarget.style.boxShadow = "0 0 28px rgba(255,23,68,0.4)";
                         }
                     }}
                     onMouseLeave={(e) => {
@@ -134,11 +188,8 @@ function AiPromptSection({ onImageGenerated }: { onImageGenerated: (url: string)
                 >
                     {loading ? (
                         <>
-                            <svg className="animate-spin-ring" width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" opacity="0.25" />
-                                <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" opacity="0.75" />
-                            </svg>
-                            GENERATING...
+                            <span className="animate-spin-ring" style={{ display: "inline-block" }}>◈</span>
+                            ✦ PAINTING...
                         </>
                     ) : (
                         <>✦ GENERATE IMAGE</>
@@ -148,18 +199,39 @@ function AiPromptSection({ onImageGenerated }: { onImageGenerated: (url: string)
                 {loading && (
                     <div
                         className="absolute bottom-0 left-0 right-0 overflow-hidden"
-                        style={{ height: 2, borderRadius: "0 0 var(--radius-md) var(--radius-md)" }}
+                        style={{ height: 2, borderRadius: "0 0 var(--radius-md) var(--radius-md)", background: "var(--border)" }}
                     >
                         <div className="progress-bar-indeterminate" />
                     </div>
                 )}
             </div>
 
+            {/* Flavor text during generation */}
+            {loading && (
+                <div
+                    className="mt-2 text-center"
+                    style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: 9,
+                        fontStyle: "italic",
+                        color: "var(--text-secondary)",
+                        minHeight: 16,
+                    }}
+                >
+                    <span key={flavorIdx} className="animate-fade-in-up">
+                        {FLAVOR_TEXTS[flavorIdx]}
+                    </span>
+                </div>
+            )}
+
             {/* Generated image preview */}
             {previewUrl && (
                 <div
-                    className="relative mt-3 cursor-pointer overflow-hidden"
-                    style={{ borderRadius: "var(--radius-md)" }}
+                    className="relative mt-3 cursor-pointer overflow-hidden ornament-corners ornament-corners-bottom"
+                    style={{
+                        borderRadius: "var(--radius-md)",
+                        border: "1px solid rgba(255,23,68,0.35)",
+                    }}
                     onClick={handlePlaceImage}
                     onMouseEnter={() => setHovering(true)}
                     onMouseLeave={() => setHovering(false)}
@@ -172,8 +244,8 @@ function AiPromptSection({ onImageGenerated }: { onImageGenerated: (url: string)
                         style={{
                             fontFamily: "var(--font-mono)",
                             fontSize: 8,
-                            background: "rgba(0,0,0,0.7)",
-                            color: "var(--accent-2)",
+                            background: "var(--accent)",
+                            color: "#F0E6D3",
                             padding: "3px 6px",
                             borderRadius: 3,
                             letterSpacing: "0.1em",
@@ -181,21 +253,24 @@ function AiPromptSection({ onImageGenerated }: { onImageGenerated: (url: string)
                     >
                         GENERATED
                     </span>
-                    {/* Bottom hover bar */}
+                    {/* Hover overlay */}
                     {hovering && (
                         <div
-                            className="absolute bottom-0 left-0 right-0 animate-slide-up"
+                            className="absolute inset-0 flex items-center justify-center animate-slide-up"
                             style={{
-                                background: "rgba(0,0,0,0.7)",
-                                padding: "8px 0",
-                                textAlign: "center",
-                                fontFamily: "var(--font-mono)",
-                                fontSize: 9,
-                                color: "white",
-                                letterSpacing: "0.1em",
+                                background: "rgba(0,0,0,0.6)",
                             }}
                         >
-                            CLICK TO PLACE IN ZONE →
+                            <span
+                                style={{
+                                    fontFamily: "var(--font-mono)",
+                                    fontSize: 10,
+                                    color: "var(--text-primary)",
+                                    letterSpacing: "0.1em",
+                                }}
+                            >
+                                ✦ PLACE ON SHIRT
+                            </span>
                         </div>
                     )}
                 </div>
@@ -231,10 +306,23 @@ function TextOverlaySection() {
             {/* Header */}
             <button
                 onClick={() => setOpen(!open)}
-                className="w-full flex items-center justify-between"
+                className="w-full flex items-center justify-between transition-all duration-150"
+                style={{
+                    background: "none",
+                    border: "none",
+                    borderTop: "1px solid var(--border)",
+                    cursor: "pointer",
+                    padding: "12px 0",
+                }}
+                onMouseEnter={(e) => {
+                    e.currentTarget.style.background = "var(--bg-elevated)";
+                }}
+                onMouseLeave={(e) => {
+                    e.currentTarget.style.background = "none";
+                }}
             >
                 <div className="flex items-center gap-2">
-                    <span className="section-label" style={{ marginBottom: 0 }}>ADD TEXT</span>
+                    <span className="section-label" style={{ marginBottom: 0, paddingBottom: 0, borderBottom: "none" }}>ADD TEXT</span>
                     <span
                         style={{
                             fontFamily: "var(--font-mono)",
@@ -253,7 +341,7 @@ function TextOverlaySection() {
                     style={{
                         transform: open ? "rotate(180deg)" : "rotate(0deg)",
                         transition: "transform 200ms",
-                        color: "var(--text-muted)",
+                        color: "var(--accent)",
                     }}
                 >
                     <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
@@ -278,7 +366,7 @@ function TextOverlaySection() {
                                 style={{
                                     fontFamily: "var(--font-mono)",
                                     fontSize: 9,
-                                    color: charCount > 30 ? "var(--accent-2)" : "var(--text-muted)",
+                                    color: charCount > 30 ? "var(--accent)" : "var(--text-muted)",
                                 }}
                             >
                                 {charCount} / 40
@@ -299,10 +387,11 @@ function TextOverlaySection() {
                                 borderRadius: "var(--radius-md)",
                                 padding: "10px 12px",
                                 fontFamily: "inherit",
+                                caretColor: "var(--accent)",
                             }}
                             onFocus={(e) => {
-                                e.currentTarget.style.borderColor = "var(--accent)";
-                                e.currentTarget.style.boxShadow = "0 0 0 3px var(--accent-glow)";
+                                e.currentTarget.style.borderColor = "rgba(255,23,68,0.6)";
+                                e.currentTarget.style.boxShadow = "0 0 0 3px rgba(255,23,68,0.1)";
                             }}
                             onBlur={(e) => {
                                 e.currentTarget.style.borderColor = "var(--border)";
@@ -324,7 +413,7 @@ function TextOverlaySection() {
                                         width: 38, height: 38,
                                         borderRadius: "var(--radius-sm)",
                                         border: `1px solid ${overlay.fontFamily === f.key ? "var(--accent)" : "var(--border)"}`,
-                                        background: overlay.fontFamily === f.key ? "rgba(124,58,237,0.1)" : "var(--bg-elevated)",
+                                        background: overlay.fontFamily === f.key ? "rgba(255,23,68,0.1)" : "var(--bg-elevated)",
                                         color: overlay.fontFamily === f.key ? "var(--text-primary)" : "var(--text-secondary)",
                                         fontFamily: f.css,
                                         fontSize: 14,
@@ -408,7 +497,7 @@ function TextOverlaySection() {
                                         height: 32,
                                         borderRadius: "var(--radius-sm)",
                                         border: `1px solid ${overlay.position === p.key ? "var(--accent)" : "var(--border)"}`,
-                                        background: overlay.position === p.key ? "rgba(124,58,237,0.1)" : "var(--bg-elevated)",
+                                        background: overlay.position === p.key ? "rgba(255,23,68,0.1)" : "var(--bg-elevated)",
                                         color: overlay.position === p.key ? "var(--text-primary)" : "var(--text-secondary)",
                                         fontFamily: "var(--font-mono)",
                                         fontSize: 11,
@@ -472,15 +561,23 @@ function OrderSummarySection() {
                     borderRadius: "var(--radius-md)",
                     background: disabled
                         ? "var(--bg-elevated)"
-                        : "linear-gradient(135deg, var(--accent-2), #d97706)",
-                    color: disabled ? "var(--text-muted)" : "white",
+                        : "linear-gradient(135deg, #FF1744, #CC0033)",
+                    color: disabled ? "var(--text-muted)" : "#F0E6D3",
                     fontFamily: "var(--font-mono)",
-                    fontSize: 13,
+                    fontSize: 11,
                     fontWeight: 700,
-                    letterSpacing: "0.05em",
-                    opacity: disabled ? 0.3 : 1,
+                    letterSpacing: "0.08em",
+                    opacity: disabled ? 0.25 : 1,
                     cursor: disabled ? "not-allowed" : "pointer",
                     border: "none",
+                }}
+                onMouseEnter={(e) => {
+                    if (!disabled) {
+                        e.currentTarget.style.boxShadow = "0 0 24px rgba(255,23,68,0.4)";
+                    }
+                }}
+                onMouseLeave={(e) => {
+                    e.currentTarget.style.boxShadow = "none";
                 }}
             >
                 ORDER THIS DESIGN
@@ -512,7 +609,7 @@ export default function RightPanel({ onImageGenerated }: RightPanelProps) {
             <div className="flex-1" />
 
             {/* Order Summary — pinned to bottom */}
-            <div style={{ borderTop: "1px solid var(--border)", paddingTop: 16, marginTop: 16 }}>
+            <div style={{ borderTop: "1px solid rgba(255,23,68,0.2)", paddingTop: 16, marginTop: 16 }}>
                 <OrderSummarySection />
             </div>
         </div>
@@ -536,10 +633,11 @@ function MobileColorRow() {
                         width: 28, height: 28,
                         borderRadius: "50%",
                         background: c.value,
-                        outline: shirtColor.name === c.name ? "2px solid white" : "none",
+                        outline: shirtColor.name === c.name ? "2px solid var(--accent)" : "none",
                         outlineOffset: 2,
                         border: c.name === "Black" ? "1px solid var(--border-bright)" : "none",
                         flexShrink: 0,
+                        boxShadow: shirtColor.name === c.name ? "0 0 10px rgba(255,23,68,0.35)" : "none",
                     }}
                 />
             ))}

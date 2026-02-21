@@ -1,25 +1,41 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg-base: #0c0c0c;
-  --bg-panel: #141414;
-  --bg-elevated: #1e1e1e;
-  --border: #2a2a2a;
-  --border-bright: #3d3d3d;
-  --accent: #7c3aed;
-  --accent-2: #f59e0b;
-  --accent-glow: rgba(124, 58, 237, 0.15);
-  --text-primary: #f5f5f5;
-  --text-secondary: #888888;
-  --text-muted: #444444;
+  /* Backgrounds */
+  --bg-base: #080608;
+  --bg-panel: #0f0a0d;
+  --bg-elevated: #1a0f15;
+  --bg-parchment: #12090e;
+
+  /* Borders */
+  --border: #2a1a22;
+  --border-bright: #4a2a38;
+  --border-gold: #C9A84C;
+
+  /* Accents */
+  --accent: #FF1744;
+  --accent-secondary: #C9A84C;
+  --accent-neon: #FF1744;
+  --accent-glow: rgba(255, 23, 68, 0.15);
+  --accent-neon-glow: rgba(255, 23, 68, 0.12);
+
+  /* Text */
+  --text-primary: #F0E6D3;
+  --text-secondary: #8A7060;
+  --text-muted: #3D2A33;
+
+  /* Fonts */
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --font-serif: 'Playfair Display', 'DM Serif Display', Georgia, serif;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
 }
 
 * {
@@ -27,7 +43,7 @@
 }
 
 ::selection {
-  background: rgba(124, 58, 237, 0.3);
+  background: rgba(255, 23, 68, 0.3);
 }
 
 body {
@@ -36,11 +52,14 @@ body {
   font-family: var(--font-mono);
   margin: 0;
   overflow: hidden;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  background-repeat: repeat;
 }
 
 /* ---- Thin scrollbar ---- */
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 3px;
 }
 
 ::-webkit-scrollbar-track {
@@ -48,12 +67,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-bright);
+  background: rgba(255, 23, 68, 0.25);
   border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: rgba(255, 23, 68, 0.5);
 }
 
 /* ---- Custom range slider ---- */
@@ -77,10 +96,11 @@ input[type="range"]::-webkit-slider-thumb {
   border: 2px solid var(--bg-panel);
   cursor: pointer;
   transition: box-shadow 150ms;
+  box-shadow: 0 0 6px rgba(255, 23, 68, 0.5);
 }
 
 input[type="range"]::-webkit-slider-thumb:hover {
-  box-shadow: 0 0 8px var(--accent-glow);
+  box-shadow: 0 0 12px rgba(255, 23, 68, 0.6);
 }
 
 input[type="range"]::-moz-range-thumb {
@@ -96,16 +116,30 @@ input[type="range"]::-moz-range-thumb {
 .section-label {
   font-family: var(--font-mono);
   font-size: 9px;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: rgba(255, 23, 68, 0.5);
   margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 23, 68, 0.15);
 }
 
-/* ---- Canvas dot grid ---- */
+/* ---- Canvas grid ---- */
 .canvas-grid {
-  background-image: radial-gradient(circle, #2a2a2a 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ---- Canvas vignette ---- */
+.canvas-vignette::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 25%, var(--bg-base) 100%);
+  pointer-events: none;
+  z-index: 1;
 }
 
 /* ---- Indeterminate progress bar ---- */
@@ -123,7 +157,7 @@ input[type="range"]::-moz-range-thumb {
   width: 33%;
   height: 100%;
   background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  animation: progress-indeterminate 1.4s ease infinite;
+  animation: progress-indeterminate 1.5s ease infinite;
 }
 
 /* ---- Status dot pulse ---- */
@@ -132,15 +166,17 @@ input[type="range"]::-moz-range-thumb {
   0%,
   100% {
     opacity: 1;
+    transform: scale(1);
   }
 
   50% {
     opacity: 0.4;
+    transform: scale(1.4);
   }
 }
 
 .dot-pulse {
-  animation: pulse-dot 1.5s ease-in-out infinite;
+  animation: pulse-dot 1.2s ease-in-out infinite;
 }
 
 /* ---- Slide up ---- */
@@ -230,4 +266,79 @@ input[type="range"]::-moz-range-thumb {
 .animate-fade-in-up-delay-3 {
   opacity: 0;
   animation: fade-in-up 500ms ease forwards 700ms;
+}
+
+/* ---- Button active press ---- */
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ---- Corner ornament utility ---- */
+.ornament-corners {
+  position: relative;
+}
+
+.ornament-corners::before,
+.ornament-corners::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+
+.ornament-corners::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid rgba(201, 168, 76, 0.5);
+  border-left: 1px solid rgba(201, 168, 76, 0.5);
+}
+
+.ornament-corners::after {
+  top: -1px;
+  right: -1px;
+  border-top: 1px solid rgba(201, 168, 76, 0.5);
+  border-right: 1px solid rgba(201, 168, 76, 0.5);
+}
+
+/* Bottom corners via a wrapper */
+.ornament-corners-bottom::before,
+.ornament-corners-bottom::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+
+.ornament-corners-bottom::before {
+  bottom: -1px;
+  left: -1px;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.5);
+  border-left: 1px solid rgba(201, 168, 76, 0.5);
+}
+
+.ornament-corners-bottom::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.5);
+  border-right: 1px solid rgba(201, 168, 76, 0.5);
+}
+
+/* ---- Flavor text fade ---- */
+@keyframes flavor-fade {
+
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  15%,
+  85% {
+    opacity: 1;
+  }
+}
+
+.animate-flavor-text {
+  animation: flavor-fade 2s ease infinite;
 }

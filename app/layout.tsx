@@ -14,8 +14,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "ThreadAI — Design Studio",
-  description: "AI-powered custom T-shirt design studio",
+  title: "ReniXance — Design Your Legacy",
+  description: "Neo-Renaissance AI-powered custom T-shirt design studio",
 };
 
 export default function RootLayout({

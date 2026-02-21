@@ -119,15 +119,14 @@ export default function OrderModal() {
                 {/* Header */}
                 <h2
                     style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: 14,
+                        fontFamily: "var(--font-serif)",
+                        fontSize: 18,
                         fontWeight: 700,
-                        letterSpacing: "0.1em",
                         color: "var(--text-primary)",
                         marginBottom: 24,
                     }}
                 >
-                    COMPLETE YOUR ORDER
+                    Complete Your Order
                 </h2>
 
                 {/* ── Order Summary ── */}
@@ -203,7 +202,7 @@ export default function OrderModal() {
                                     style={{
                                         fontFamily: "var(--font-mono)",
                                         fontSize: 10,
-                                        color: "var(--accent-2)",
+                                        color: "var(--accent)",
                                     }}
                                 >
                                     &quot;{design.textOverlay.text}&quot;
@@ -292,8 +291,8 @@ export default function OrderModal() {
                         borderRadius: "var(--radius-md)",
                         background: submitting
                             ? "var(--bg-elevated)"
-                            : "linear-gradient(135deg, var(--accent-2), #d97706)",
-                        color: submitting ? "var(--text-muted)" : "white",
+                            : "linear-gradient(135deg, #FF1744, #CC0033)",
+                        color: submitting ? "var(--text-muted)" : "#F0E6D3",
                         fontFamily: "var(--font-mono)",
                         fontSize: 13,
                         fontWeight: 700,

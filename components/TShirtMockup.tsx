@@ -124,7 +124,7 @@ export default function TShirtMockup({
                             <div
                                 className="absolute inset-0 rounded-sm"
                                 style={{
-                                    border: "1.5px dashed rgba(124,58,237,0.6)",
+                                    border: "1.5px dashed rgba(255,23,68,0.55)",
                                 }}
                             >
                                 <span
@@ -134,15 +134,16 @@ export default function TShirtMockup({
                                         left: 2,
                                         fontSize: "8px",
                                         fontFamily: "var(--font-mono)",
-                                        color: "white",
-                                        background: "var(--accent, #7c3aed)",
-                                        padding: "2px 6px",
+                                        fontWeight: 700,
+                                        color: "#F0E6D3",
+                                        background: "var(--accent)",
+                                        padding: "2px 8px",
                                         borderRadius: 3,
                                         lineHeight: 1,
                                         letterSpacing: "0.05em",
                                     }}
                                 >
-                                    {ZONE_LABELS[zone]}
+                                    ◆ {ZONE_LABELS[zone]}
                                 </span>
                             </div>
                         )}
