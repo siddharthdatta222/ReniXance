@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { randomUUID } from "crypto";
 import { getSupabaseClient } from "@/lib/supabase";
 import { OrderPayload } from "@/types/order";
+import { notifyVendor } from "@/lib/vendorFulfillment";
 
 // Print-ready pixel dimensions at 300 DPI
 const ZONE_DIMENSIONS: Record<string, { width: number; height: number }> = {
@@ -205,6 +206,7 @@ export async function POST(request: NextRequest) {
             image_url: storagePath,
             text_overlay: hasText ? textOverlay : null,
             user_email: userEmail,
+            vendor_notified_at: null,
         });
 
         if (insertError) {
@@ -214,6 +216,11 @@ export async function POST(request: NextRequest) {
                 { status: 500 }
             );
         }
+
+        // Fire vendor notification non-blocking
+        notifyVendor(orderId).catch((err) =>
+            console.error("[vendor] Notification failed:", err)
+        );
 
         return NextResponse.json({
             order_id: orderId,
