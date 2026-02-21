@@ -174,3 +174,60 @@ input[type="range"]::-moz-range-thumb {
 .animate-spin-ring {
   animation: spin-ring 0.8s linear infinite;
 }
+
+/* ---- Checkmark draw animation ---- */
+@keyframes draw-circle {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.checkmark-circle {
+  stroke-dasharray: 252;
+  stroke-dashoffset: 252;
+  animation: draw-circle 600ms ease forwards;
+}
+
+.checkmark-path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: draw-check 400ms ease forwards 350ms;
+}
+
+/* ---- Fade in up ---- */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 500ms ease forwards;
+}
+
+.animate-fade-in-up-delay {
+  opacity: 0;
+  animation: fade-in-up 500ms ease forwards 300ms;
+}
+
+.animate-fade-in-up-delay-2 {
+  opacity: 0;
+  animation: fade-in-up 500ms ease forwards 500ms;
+}
+
+.animate-fade-in-up-delay-3 {
+  opacity: 0;
+  animation: fade-in-up 500ms ease forwards 700ms;
+}
