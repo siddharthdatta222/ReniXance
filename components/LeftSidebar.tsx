@@ -2,7 +2,6 @@
 
 import { useDesignStore } from "@/lib/store";
 import { SHIRT_COLORS, SHIRT_SIZES } from "@/lib/constants";
-import { PrintZone } from "@/types/designer";
 
 export default function LeftSidebar() {
     const shirtColor = useDesignStore((s) => s.shirtColor);

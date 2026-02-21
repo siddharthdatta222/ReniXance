@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { useDesignStore } from "@/lib/store";
-import { FONT_FAMILIES, TEXT_COLORS } from "@/lib/constants";
-import { FontFamily, TextPosition } from "@/types/designer";
-import { OrderPayload } from "@/types/order";
+import { FONT_FAMILIES, TEXT_COLORS, SHIRT_COLORS } from "@/lib/constants";
+import { TextPosition } from "@/types/designer";
 
 interface RightPanelProps {
     onImageGenerated: (imageUrl: string) => void;
@@ -427,91 +426,13 @@ function TextOverlaySection() {
     );
 }
 
-/* ==========================================================
-   ORDER SUMMARY SECTION
-   ========================================================== */
 function OrderSummarySection() {
-    const [state, setState] = useState<"idle" | "email" | "submitting" | "success" | "error">("idle");
-    const [email, setEmail] = useState("");
-    const [orderId, setOrderId] = useState<string | null>(null);
-    const [errorMsg, setErrorMsg] = useState("");
-
     const hasAnyDesign = useDesignStore((s) => s.hasAnyDesign);
     const shirtColor = useDesignStore((s) => s.shirtColor);
     const size = useDesignStore((s) => s.size);
-    const activeZone = useDesignStore((s) => s.activeZone);
-    const zones = useDesignStore((s) => s.zones);
+    const setOrderModalOpen = useDesignStore((s) => s.setOrderModalOpen);
 
     const disabled = !hasAnyDesign();
-
-    const handleOrder = async () => {
-        if (state === "idle") {
-            setState("email");
-            return;
-        }
-        if (!email || !email.includes("@")) {
-            setErrorMsg("Please enter a valid email.");
-            return;
-        }
-        setState("submitting");
-        setErrorMsg("");
-        try {
-            const zoneDesign = zones[activeZone];
-            const payload: OrderPayload = {
-                shirtColor: shirtColor.value,
-                shirtSize: size,
-                printZone: activeZone,
-                imageDataUri: zoneDesign.image,
-                textOverlay: zoneDesign.textOverlay,
-                userEmail: email,
-            };
-            const res = await fetch("/api/orders", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Order failed.");
-            setOrderId(data.order_id);
-            setState("success");
-        } catch (err: unknown) {
-            setErrorMsg(err instanceof Error ? err.message : "Order failed.");
-            setState("error");
-        }
-    };
-
-    if (state === "success") {
-        return (
-            <div>
-                <div
-                    className="text-center"
-                    style={{
-                        background: "rgba(34,197,94,0.08)",
-                        border: "1px solid rgba(34,197,94,0.2)",
-                        borderRadius: "var(--radius-md)",
-                        padding: 16,
-                    }}
-                >
-                    <div style={{ fontSize: 20, marginBottom: 4 }}>🎉</div>
-                    <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "#22c55e", fontWeight: 600 }}>
-                        ORDER PLACED
-                    </div>
-                    <div
-                        className="break-all mt-1"
-                        style={{ fontFamily: "var(--font-mono)", fontSize: 9, color: "var(--text-muted)" }}
-                    >
-                        {orderId}
-                    </div>
-                    <button
-                        onClick={() => { setState("idle"); setOrderId(null); setEmail(""); }}
-                        style={{ fontFamily: "var(--font-mono)", fontSize: 9, color: "var(--accent)", marginTop: 8, textDecoration: "underline" }}
-                    >
-                        Place another order
-                    </button>
-                </div>
-            </div>
-        );
-    }
 
     return (
         <div>
@@ -541,75 +462,28 @@ function OrderSummarySection() {
                 </span>
             </div>
 
-            {/* Email input (when in email state) */}
-            {(state === "email" || state === "submitting" || state === "error") && (
-                <div className="mb-3">
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="your@email.com"
-                        disabled={state === "submitting"}
-                        onKeyDown={(e) => e.key === "Enter" && handleOrder()}
-                        className="w-full outline-none transition-all duration-200 mb-2"
-                        style={{
-                            background: "var(--bg-elevated)",
-                            border: "1px solid var(--border)",
-                            color: "var(--text-primary)",
-                            fontSize: 12,
-                            borderRadius: "var(--radius-sm)",
-                            padding: "10px 12px",
-                            fontFamily: "var(--font-mono)",
-                        }}
-                    />
-                    {errorMsg && (
-                        <p style={{ fontFamily: "var(--font-mono)", fontSize: 9, color: "#f87171", marginBottom: 8 }}>
-                            ⚠ {errorMsg}
-                        </p>
-                    )}
-                    <button
-                        onClick={() => setState("idle")}
-                        style={{ fontFamily: "var(--font-mono)", fontSize: 9, color: "var(--text-muted)" }}
-                    >
-                        ← Cancel
-                    </button>
-                </div>
-            )}
-
-            {/* Order button */}
+            {/* Order button — opens modal */}
             <button
-                onClick={handleOrder}
-                disabled={disabled && state === "idle"}
+                onClick={() => setOrderModalOpen(true)}
+                disabled={disabled}
                 className="w-full flex items-center justify-center gap-2 transition-all duration-200"
                 style={{
                     height: 48,
                     borderRadius: "var(--radius-md)",
-                    background: (disabled && state === "idle")
+                    background: disabled
                         ? "var(--bg-elevated)"
                         : "linear-gradient(135deg, var(--accent-2), #d97706)",
-                    color: (disabled && state === "idle") ? "var(--text-muted)" : "white",
+                    color: disabled ? "var(--text-muted)" : "white",
                     fontFamily: "var(--font-mono)",
                     fontSize: 13,
                     fontWeight: 700,
                     letterSpacing: "0.05em",
-                    opacity: (disabled && state === "idle") ? 0.3 : 1,
-                    cursor: (disabled && state === "idle") ? "not-allowed" : "pointer",
+                    opacity: disabled ? 0.3 : 1,
+                    cursor: disabled ? "not-allowed" : "pointer",
                     border: "none",
                 }}
             >
-                {state === "submitting" ? (
-                    <>
-                        <svg className="animate-spin-ring" width="16" height="16" viewBox="0 0 24 24" fill="none">
-                            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" opacity="0.25" />
-                            <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" opacity="0.75" />
-                        </svg>
-                        PROCESSING...
-                    </>
-                ) : state === "email" || state === "error" ? (
-                    "SUBMIT ORDER"
-                ) : (
-                    "ORDER THIS DESIGN"
-                )}
+                ORDER THIS DESIGN
             </button>
         </div>
     );
@@ -651,7 +525,6 @@ export default function RightPanel({ onImageGenerated }: RightPanelProps) {
 function MobileColorRow() {
     const shirtColor = useDesignStore((s) => s.shirtColor);
     const setShirtColor = useDesignStore((s) => s.setShirtColor);
-    const { SHIRT_COLORS } = require("@/lib/constants");
 
     return (
         <div className="flex gap-2 overflow-x-auto pb-1">

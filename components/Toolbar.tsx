@@ -6,7 +6,7 @@ type AppStatus = "ready" | "generating" | "order-ready";
 
 export default function Toolbar() {
     const hasAnyDesign = useDesignStore((s) => s.hasAnyDesign);
-
+    const setOrderModalOpen = useDesignStore((s) => s.setOrderModalOpen);
     // Determine status from store state
     const status: AppStatus = hasAnyDesign() ? "order-ready" : "ready";
 
@@ -115,6 +115,7 @@ export default function Toolbar() {
                 <div className="w-px h-4 mx-1" style={{ background: "var(--border-bright)" }} />
                 <button
                     disabled={!hasAnyDesign()}
+                    onClick={() => hasAnyDesign() && setOrderModalOpen(true)}
                     className="px-4 py-1.5 transition-all duration-150"
                     style={{
                         fontFamily: "var(--font-mono)",

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useDesignStore } from "@/lib/store";
 import { FONT_FAMILIES, TEXT_COLORS } from "@/lib/constants";
-import { FontFamily, TextPosition } from "@/types/designer";
+import { TextPosition } from "@/types/designer";
 
 const POSITIONS: { key: TextPosition; label: string }[] = [
     { key: "above", label: "Above Image" },

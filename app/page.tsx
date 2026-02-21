@@ -5,6 +5,7 @@ import TShirtMockup from "@/components/TShirtMockup";
 import Toolbar from "@/components/Toolbar";
 import LeftSidebar from "@/components/LeftSidebar";
 import RightPanel from "@/components/RightPanel";
+import OrderModal from "@/components/OrderModal";
 
 export default function DesignStudio() {
   const shirtColor = useDesignStore((s) => s.shirtColor);
@@ -137,6 +138,9 @@ export default function DesignStudio() {
           <RightPanel onImageGenerated={handleImageGenerated} />
         </aside>
       </div>
+
+      {/* Order checkout modal */}
+      <OrderModal />
     </div>
   );
 }

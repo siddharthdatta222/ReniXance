@@ -85,7 +85,6 @@ export default function TShirtMockup({
     onZoneClick,
 }: TShirtMockupProps) {
     const blendMode = isDark ? "screen" : "multiply";
-    const guideColor = isDark ? "rgba(255,255,255,0.3)" : "rgba(0,0,0,0.3)";
 
     return (
         <div className="relative w-full max-w-[540px] mx-auto select-none">

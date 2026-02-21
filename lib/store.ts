@@ -5,7 +5,6 @@ import {
     PrintZone,
     FontFamily,
     TextPosition,
-    TextOverlaySettings,
     ZoneDesign,
 } from "@/types/designer";
 import { SHIRT_COLORS, DEFAULT_TEXT_OVERLAY } from "@/lib/constants";
@@ -24,6 +23,10 @@ interface DesignStore {
         "front-center": ZoneDesign;
         "left-chest": ZoneDesign;
     };
+
+    // --- UI state ---
+    orderModalOpen: boolean;
+    setOrderModalOpen: (open: boolean) => void;
 
     // --- Actions ---
     setShirtColor: (color: ShirtColor) => void;
@@ -51,6 +54,9 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
         "front-center": createDefaultZone(),
         "left-chest": createDefaultZone(),
     },
+
+    orderModalOpen: false,
+    setOrderModalOpen: (open) => set({ orderModalOpen: open }),
 
     setShirtColor: (color) => set({ shirtColor: color }),
     setSize: (size) => set({ size }),
