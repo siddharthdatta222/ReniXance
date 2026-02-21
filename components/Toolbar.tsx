@@ -1,0 +1,143 @@
+"use client";
+
+import { useDesignStore } from "@/lib/store";
+
+type AppStatus = "ready" | "generating" | "order-ready";
+
+export default function Toolbar() {
+    const hasAnyDesign = useDesignStore((s) => s.hasAnyDesign);
+
+    // Determine status from store state
+    const status: AppStatus = hasAnyDesign() ? "order-ready" : "ready";
+
+    const statusConfig = {
+        ready: { dot: "#555", label: "READY", pulse: false },
+        generating: { dot: "var(--accent)", label: "GENERATING...", pulse: true },
+        "order-ready": { dot: "#22c55e", label: "READY TO ORDER", pulse: false },
+    };
+
+    const s = statusConfig[status];
+
+    return (
+        <header
+            className="flex items-center justify-between shrink-0 px-4"
+            style={{
+                height: 52,
+                background: "var(--bg-panel)",
+                borderBottom: "1px solid var(--border)",
+            }}
+        >
+            {/* LEFT: Logo + Wordmark */}
+            <div className="flex items-center gap-3">
+                <div
+                    className="flex items-center justify-center"
+                    style={{
+                        width: 28, height: 28,
+                        borderRadius: "var(--radius-sm)",
+                        background: "var(--accent)",
+                    }}
+                >
+                    <span className="text-white text-xs font-bold">✦</span>
+                </div>
+                <span
+                    className="font-semibold"
+                    style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: 11,
+                        letterSpacing: "0.2em",
+                        color: "var(--text-primary)",
+                    }}
+                >
+                    THREADAI
+                </span>
+                <div className="w-px h-4 mx-1" style={{ background: "var(--border-bright)" }} />
+                <span
+                    style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: 10,
+                        letterSpacing: "0.15em",
+                        color: "var(--text-secondary)",
+                    }}
+                >
+                    DESIGN STUDIO
+                </span>
+            </div>
+
+            {/* CENTER: Status pill */}
+            <div
+                className="hidden sm:flex items-center gap-2 px-3 py-1.5"
+                style={{
+                    border: "1px solid var(--border-bright)",
+                    background: "var(--bg-elevated)",
+                    borderRadius: 999,
+                    fontFamily: "var(--font-mono)",
+                    fontSize: 10,
+                    color: "var(--text-secondary)",
+                }}
+            >
+                <span
+                    className={s.pulse ? "dot-pulse" : ""}
+                    style={{
+                        width: 6, height: 6,
+                        borderRadius: "50%",
+                        background: s.dot,
+                        display: "inline-block",
+                    }}
+                />
+                {s.label}
+            </div>
+
+            {/* RIGHT: Actions */}
+            <div className="flex items-center gap-2">
+                <button
+                    className="px-3 py-1.5 text-[10px] transition-colors duration-150"
+                    style={{
+                        fontFamily: "var(--font-mono)",
+                        color: "var(--text-secondary)",
+                        letterSpacing: "0.1em",
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-secondary)")}
+                >
+                    RESET
+                </button>
+                <button
+                    className="px-2 py-1.5 text-[10px] flex items-center gap-1 transition-colors duration-150"
+                    style={{
+                        fontFamily: "var(--font-mono)",
+                        color: "var(--text-secondary)",
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-secondary)")}
+                >
+                    ↩ UNDO
+                </button>
+                <div className="w-px h-4 mx-1" style={{ background: "var(--border-bright)" }} />
+                <button
+                    disabled={!hasAnyDesign()}
+                    className="px-4 py-1.5 transition-all duration-150"
+                    style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        background: hasAnyDesign() ? "var(--accent)" : "var(--accent)",
+                        color: "white",
+                        borderRadius: "var(--radius-sm)",
+                        opacity: hasAnyDesign() ? 1 : 0.3,
+                        cursor: hasAnyDesign() ? "pointer" : "not-allowed",
+                    }}
+                    onMouseEnter={(e) => {
+                        if (hasAnyDesign()) {
+                            e.currentTarget.style.boxShadow = "0 0 20px var(--accent-glow)";
+                        }
+                    }}
+                    onMouseLeave={(e) => {
+                        e.currentTarget.style.boxShadow = "none";
+                    }}
+                >
+                    ORDER NOW
+                </button>
+            </div>
+        </header>
+    );
+}
